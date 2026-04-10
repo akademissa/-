@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HADS — Госпитальная шкала тревоги и депрессии | Glassmorphism</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #d4e6d1, #b8cfb3);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            line-height: 1.5;
+            color: #1a2c1a;
+            padding: 2.5rem 1rem;
+            backdrop-filter: blur(2px);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(16px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+        }
+
+        .test-header {
+            padding: 2.5rem 2.5rem 1.5rem 2.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+            background: linear-gradient(135deg, #004524, #1f6e3f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            margin-bottom: 0.25rem;
+        }
+
+        .badge-desc {
+            font-size: 0.85rem;
+            color: #1e4a2a;
+            font-weight: 500;
+            opacity: 0.85;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #1a4a22;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            border-left: 3px solid #004524;
+            padding-left: 1rem;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 0 16px 16px 0;
+            backdrop-filter: blur(4px);
+        }
+
+        /* удалён отдельный блок .description */
+
+        .instruction {
+            font-weight: normal;
+            background: rgba(239, 245, 233, 0.65);
+            backdrop-filter: blur(4px);
+            margin: 1.8rem 2rem 1rem 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 32px;
+            font-size: 0.95rem;
+            color: #004524;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+        
+        .instruction strong {
+            font-weight: 700;
+        }
+
+        .start-diagnostic-btn {
+            display: block;
+            width: calc(100% - 4rem);
+            margin: 1rem 2rem 1.5rem 2rem;
+            background: rgba(0, 69, 36, 0.9);
+            backdrop-filter: blur(8px);
+            color: white;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .start-diagnostic-btn:hover {
+            background: #004524;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 69, 36, 0.3);
+        }
+
+        /* Область вопросов изначально скрыта */
+        .questions-area {
+            padding: 0.8rem 2rem 1.5rem 2rem;
+            scroll-margin-top: 20px;
+            display: none;
+        }
+
+        .questions-area.visible {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1.45rem;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.4rem;
+            border-bottom: 2px solid #004524;
+            display: inline-block;
+            color: #004524;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 0.2rem 1.2rem 0.2rem 0.5rem;
+            border-radius: 40px;
+            backdrop-filter: blur(2px);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 1.2rem 1.6rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.7);
+            transition: all 0.2s;
+        }
+
+        .question-card:hover {
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            font-size: 1.05rem;
+            color: #0e3a18;
+            line-height: 1.4;
+            padding-right: 0.5rem;
+            letter-spacing: -0.2px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-left: 0.2rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 0.4rem 0.4rem 0.4rem 0.2rem;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        .option:hover {
+            background: rgba(0, 69, 36, 0.06);
+        }
+
+        .option input {
+            margin-top: 0.2rem;
+            accent-color: #004524;
+            width: 1.2rem;
+            height: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .option label {
+            flex: 1;
+            line-height: 1.4;
+            color: #1c3a20;
+            font-weight: 470;
+        }
+
+        .score-badge {
+            font-weight: 500;
+            background: rgba(0, 69, 36, 0.1);
+            padding: 0.1rem 0.5rem;
+            border-radius: 24px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+            color: #004524;
+        }
+
+        .submit-btn {
+            background: #004524;
+            color: white;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin: 0.5rem 0 0.8rem;
+            box-shadow: 0 8px 20px rgba(0, 69, 36, 0.2);
+            backdrop-filter: blur(4px);
+            letter-spacing: 0.3px;
+        }
+
+        .submit-btn:hover {
+            background: #00331b;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 69, 36, 0.25);
+        }
+
+        .result-panel {
+            margin-top: 2rem;
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            padding: 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .result-header {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #004524;
+            margin-bottom: 1.2rem;
+        }
+
+        .score-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 1.2rem;
+            justify-content: space-between;
+        }
+
+        .score-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 1rem 1.4rem;
+            flex: 1;
+            min-width: 170px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #2b6230;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 2.7rem;
+            font-weight: 700;
+            color: #004524;
+            line-height: 1;
+        }
+
+        .interpret {
+            margin-top: 1.2rem;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 1rem 1.2rem;
+            border-radius: 28px;
+            border-left: 4px solid #004524;
+        }
+
+        .interpret p {
+            margin-bottom: 0.4rem;
+            line-height: 1.5;
+        }
+
+        .interpret-list {
+            margin-top: 0.5rem;
+            padding-left: 1rem;
+        }
+
+        .interpret-list span {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 69, 36, 0.12);
+            border-radius: 60px;
+            padding: 0.2rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #004524;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 1.8rem;
+            color: #2a5a2f;
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .error-msg {
+            color: #b6452c;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        @media (max-width: 640px) {
+            .questions-area {
+                padding: 0.5rem 1rem 1.5rem 1rem;
+            }
+            .question-card {
+                padding: 1rem;
+            }
+            .test-header {
+                padding: 1.8rem;
+            }
+            .instruction, .start-diagnostic-btn {
+                margin-left: 1rem;
+                margin-right: 1rem;
+                width: calc(100% - 2rem);
+            }
+            .score-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        .button-wrapper {
+            padding: 0 2rem 1rem 2rem;
+            display: none;
+        }
+
+        .button-wrapper.visible {
+            display: block;
+        }
+
+        .result-container {
+            padding: 0 2rem 2.2rem 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="test-header">
+        <h1>HADS</h1>
+        <div class="badge-desc">Hospital Anxiety and Depression Scale</div>
+        <div class="sub">Госпитальная шкала тревоги и депрессии разработана для первичного выявления депрессии и тревоги в условиях общемедицинской практики, так же подходит для самооценки.</div>
+    </div>
+
+    <div class="instruction">
+        <strong>Инструкция:</strong><br>
+        Каждому утверждению шкалы HADS соответствуют 4 варианта ответа.<br>
+        Выбери тот ответ, который соответствует твоему состоянию в течение последних 7 дней.<br>
+        Баллы суммируются отдельно для части "Тревога" и "Депрессия".
+    </div>
+
+    <!-- Кнопка "Начать самодиагностику" -->
+    <button class="start-diagnostic-btn" id="startDiagnosticBtn">🚀 Начать самодиагностику</button>
+
+    <!-- Область вопросов изначально скрыта -->
+    <div class="questions-area" id="questionsArea">
+        <div style="text-align: center; padding: 2rem;">Загрузка теста...</div>
+    </div>
+
+    <!-- Кнопка рассчёта результатов (появится после старта) -->
+    <div class="button-wrapper" id="buttonContainer">
+        <button class="submit-btn" id="submitTest">✨ Рассчитать баллы и интерпретировать</button>
+        <div id="errorMsg" class="error-msg"></div>
+    </div>
+    
+    <div class="result-container" id="resultContainer"></div>
+    <footer>
+        HADS (Zigmond & Snaith, 1983). Шкала предназначена для скрининга тревоги и депрессии.
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ВСЕ ВОПРОСЫ С ФОРМУЛИРОВКАМИ НА "ТЫ" + опции в порядке 3,2,1,0
+    // --------------------------------------------------------------
+    const anxietyQuestions = [
+        {
+            text: "Ты испытываешь напряжение, тебе не по себе",
+            options: [
+                { value: 3, label: "все время" },
+                { value: 2, label: "часто" },
+                { value: 1, label: "время от времени, иногда" },
+                { value: 0, label: "совсем не испытываю" }
+            ]
+        },
+        {
+            text: "Ты испытываешь страх, кажется, что что-то ужасное может вот-вот случиться",
+            options: [
+                { value: 3, label: "определенно это так, и страх очень велик" },
+                { value: 2, label: "да, это так, но страх не очень велик" },
+                { value: 1, label: "иногда, но это меня не беспокоит" },
+                { value: 0, label: "совсем не испытываю" }
+            ]
+        },
+        {
+            text: "Беспокойные мысли крутятся у тебя в голове",
+            options: [
+                { value: 3, label: "постоянно" },
+                { value: 2, label: "большую часть времени" },
+                { value: 1, label: "время от времени и не так часто" },
+                { value: 0, label: "только иногда" }
+            ]
+        },
+        {
+            text: "Ты легко можешь присесть и расслабиться",
+            options: [
+                { value: 3, label: "совсем не могу" },
+                { value: 2, label: "лишь изредка, это так" },
+                { value: 1, label: "наверно, это так" },
+                { value: 0, label: "определенно, это так" }
+            ]
+        },
+        {
+            text: "Ты испытываешь внутреннее напряжение или дрожь",
+            options: [
+                { value: 3, label: "очень часто" },
+                { value: 2, label: "часто" },
+                { value: 1, label: "иногда" },
+                { value: 0, label: "совсем не испытываю" }
+            ]
+        },
+        {
+            text: "Ты испытываешь неусидчивость, тебе постоянно нужно двигаться",
+            options: [
+                { value: 3, label: "определенно, это так" },
+                { value: 2, label: "наверно, это так" },
+                { value: 1, label: "лишь в некоторой степени, это так" },
+                { value: 0, label: "совсем не испытываю" }
+            ]
+        },
+        {
+            text: "У тебя бывает внезапное чувство паники",
+            options: [
+                { value: 3, label: "очень часто" },
+                { value: 2, label: "довольно часто" },
+                { value: 1, label: "не так уж часто" },
+                { value: 0, label: "совсем не бывает" }
+            ]
+        }
+    ];
+
+    const depressionQuestions = [
+        {
+            text: "То, что приносило тебе большое удовольствие, и сейчас вызывает у тебя такое же чувство",
+            options: [
+                { value: 3, label: "это совсем не так" },
+                { value: 2, label: "лишь в очень малой степени, это так" },
+                { value: 1, label: "наверное, это так" },
+                { value: 0, label: "определенно, это так" }
+            ]
+        },
+        {
+            text: "Ты способен рассмеяться и увидеть в том или ином событии смешное",
+            options: [
+                { value: 3, label: "совсем не способен" },
+                { value: 2, label: "лишь в очень малой степени, это так" },
+                { value: 1, label: "наверное, это так" },
+                { value: 0, label: "определенно, это так" }
+            ]
+        },
+        {
+            text: "Ты испытываешь бодрость",
+            options: [
+                { value: 3, label: "совсем не испытываю" },
+                { value: 2, label: "очень редко" },
+                { value: 1, label: "иногда" },
+                { value: 0, label: "практически все время" }
+            ]
+        },
+        {
+            text: "Тебе кажется, что ты стал всё делать очень медленно",
+            options: [
+                { value: 3, label: "практически все время" },
+                { value: 2, label: "часто" },
+                { value: 1, label: "иногда" },
+                { value: 0, label: "совсем нет" }
+            ]
+        },
+        {
+            text: "Ты не следишь за своей внешностью",
+            options: [
+                { value: 3, label: "определенно, это так" },
+                { value: 2, label: "я не уделяю этому столько времени, сколько нужно" },
+                { value: 1, label: "может быть, я стал меньше уделять этому времени" },
+                { value: 0, label: "я слежу за собой так же, как и раньше" }
+            ]
+        },
+        {
+            text: "Ты считаешь, что твои дела (занятия, увлечения) могут принести тебе чувство удовлетворения",
+            options: [
+                { value: 3, label: "совсем так не считаю" },
+                { value: 2, label: "значительно меньше, чем обычно" },
+                { value: 1, label: "да, но не в той степени, как раньше" },
+                { value: 0, label: "точно так же, как и обычно" }
+            ]
+        },
+        {
+            text: "Ты можешь получить удовольствие от хорошей книги, радио- или телепрограммы",
+            options: [
+                { value: 3, label: "очень редко" },
+                { value: 2, label: "редко" },
+                { value: 1, label: "иногда" },
+                { value: 0, label: "часто" }
+            ]
+        }
+    ];
+
+    let allQuestions = [
+        ...anxietyQuestions.map((q, idx) => ({ ...q, type: 'anxiety', originalIdx: idx })),
+        ...depressionQuestions.map((q, idx) => ({ ...q, type: 'depression', originalIdx: idx }))
+    ];
+
+    let userAnswers = new Array(allQuestions.length).fill(null);
+    let isTestStarted = false;
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsArea');
+        if (!container) return;
+
+        let anxietyHtml = `<div class="section"><div class="section-title">📘 Часть I — ТРЕВОГА</div>`;
+        let depressionHtml = `<div class="section" style="margin-top: 2.2rem;"><div class="section-title">📙 Часть II — ДЕПРЕССИЯ</div>`;
+
+        allQuestions.forEach((q, globalIdx) => {
+            const selectedVal = userAnswers[globalIdx];
+            const optionsHtml = q.options.map(opt => {
+                const isChecked = (selectedVal !== null && selectedVal === opt.value);
+                const inputId = `q_${globalIdx}_opt_${opt.value}`;
+                let scoreLabel = '';
+                if (opt.value === 3) scoreLabel = '3 балла';
+                else if (opt.value === 2) scoreLabel = '2 балла';
+                else if (opt.value === 1) scoreLabel = '1 балл';
+                else scoreLabel = '0 баллов';
+                return `
+                    <div class="option">
+                        <input type="radio" name="q_${globalIdx}" id="${inputId}" value="${opt.value}" ${isChecked ? 'checked' : ''}>
+                        <label for="${inputId}">${opt.label} <span class="score-badge">${scoreLabel}</span></label>
+                    </div>
+                `;
+            }).join('');
+
+            const questionBlock = `
+                <div class="question-card" data-qidx="${globalIdx}">
+                    <div class="question-text">${globalIdx+1}. ${q.text}</div>
+                    <div class="options">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+
+            if (q.type === 'anxiety') {
+                anxietyHtml += questionBlock;
+            } else {
+                depressionHtml += questionBlock;
+            }
+        });
+
+        anxietyHtml += `</div>`;
+        depressionHtml += `</div>`;
+        container.innerHTML = anxietyHtml + depressionHtml;
+
+        for (let i = 0; i < allQuestions.length; i++) {
+            const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!isNaN(val)) {
+                        userAnswers[i] = val;
+                        const errDiv = document.getElementById('errorMsg');
+                        if (errDiv) errDiv.innerText = '';
+                    }
+                });
+            });
+        }
+    }
+
+    function computeScores() {
+        let anxietyTotal = 0;
+        let depressionTotal = 0;
+        for (let i = 0; i < allQuestions.length; i++) {
+            const val = userAnswers[i];
+            if (val === null || val === undefined) return null;
+            if (allQuestions[i].type === 'anxiety') {
+                anxietyTotal += val;
+            } else {
+                depressionTotal += val;
+            }
+        }
+        return { anxiety: anxietyTotal, depression: depressionTotal };
+    }
+
+    function getInterpretationDetails(score, typeName) {
+        if (score <= 7) {
+            return { level: "норма", description: "Отсутствие достоверно выраженных симптомов.", badge: "норма (0–7)" };
+        } else if (score >= 8 && score <= 10) {
+            return { level: "субклинически выраженная симптоматика", description: `Субклинически выраженная ${typeName === 'тревога' ? 'тревога' : 'депрессия'}. Рекомендуется обратить внимание на состояние.`, badge: "субклинический уровень (8–10)" };
+        } else {
+            return { level: "клинически выраженная симптоматика", description: `Клинически выраженная ${typeName === 'тревога' ? 'тревога' : 'депрессия'}. Желательна консультация специалиста.`, badge: "клинический уровень (≥11)" };
+        }
+    }
+
+    function displayResults() {
+        const resultDiv = document.getElementById('resultContainer');
+        const scores = computeScores();
+        if (!scores) {
+            resultDiv.innerHTML = `<div class="result-panel" style="background: rgba(255,240,230,0.7);"><div class="result-header">⚠️ Не все вопросы отмечены</div><p>Пожалуйста, ответь на все 14 утверждений (тревога + депрессия), чтобы увидеть результат.</p></div>`;
+            return;
+        }
+
+        const { anxiety, depression } = scores;
+        const anxietyInfo = getInterpretationDetails(anxiety, 'тревога');
+        const depressionInfo = getInterpretationDetails(depression, 'депрессия');
+
+        const resultHtml = `
+            <div class="result-panel">
+                <div class="result-header">📋 Твои результаты HADS</div>
+                <div class="score-row">
+                    <div class="score-card">
+                        <div class="score-label">🔷 ТРЕВОГА (HADS-A)</div>
+                        <div class="score-value">${anxiety} <span style="font-size: 1rem;">баллов</span></div>
+                        <div class="badge" style="margin-top: 6px;">${anxietyInfo.badge}</div>
+                        <div style="font-size:0.85rem; margin-top: 12px;">${anxietyInfo.description}</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-label">🔶 ДЕПРЕССИЯ (HADS-D)</div>
+                        <div class="score-value">${depression} <span style="font-size: 1rem;">баллов</span></div>
+                        <div class="badge" style="margin-top: 6px;">${depressionInfo.badge}</div>
+                        <div style="font-size:0.85rem; margin-top: 12px;">${depressionInfo.description}</div>
+                    </div>
+                </div>
+                <div class="interpret">
+                    <span style="font-weight:600;">📌 Интерпретация:</span>
+                    <div class="interpret-list">
+                        <span>• 0–7 — норма</span>
+                        <span>• 8–10 — субклинически выраженные симптомы</span>
+                        <span>• ≥11 — клинически выраженные симптомы</span>
+                    </div>
+                    ${ (anxiety >= 8 || depression >= 8) ? '<p style="margin-top: 8px;">💡 При субклинических и клинических значениях рекомендуется консультация психолога или врача.</p>' : '<p style="margin-top: 8px;">✅ Твои показатели в пределах нормы.</p>' }
+                </div>
+            </div>
+        `;
+        resultDiv.innerHTML = resultHtml;
+    }
+
+    function isAllAnswered() {
+        return userAnswers.every(v => v !== null);
+    }
+
+    function handleSubmit() {
+        if (!isTestStarted) return;
+        const errorDiv = document.getElementById('errorMsg');
+        if (!isAllAnswered()) {
+            errorDiv.innerText = '❌ Выбери вариант ответа для каждого из 14 вопросов.';
+            for (let i = 0; i < allQuestions.length; i++) {
+                if (userAnswers[i] === null) {
+                    const card = document.querySelector(`.question-card[data-qidx="${i}"]`);
+                    if (card) {
+                        card.style.transition = '0.2s';
+                        card.style.boxShadow = '0 0 0 2px #bc4e2c, 0 4px 12px rgba(0,0,0,0.05)';
+                        setTimeout(() => {
+                            if(card) card.style.boxShadow = '';
+                        }, 1500);
+                    }
+                }
+            }
+            return;
+        }
+        errorDiv.innerText = '';
+        displayResults();
+        const resultContainer = document.getElementById('resultContainer');
+        if(resultContainer) resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function startDiagnostic() {
+        if (isTestStarted) return;
+        isTestStarted = true;
+        
+        const questionsDiv = document.getElementById('questionsArea');
+        questionsDiv.classList.add('visible');
+        
+        const buttonWrapper = document.getElementById('buttonContainer');
+        buttonWrapper.classList.add('visible');
+        
+        renderQuestions();
+        
+        setTimeout(() => {
+            questionsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    function init() {
+        const startBtn = document.getElementById('startDiagnosticBtn');
+        if(startBtn) startBtn.addEventListener('click', startDiagnostic);
+        
+        const submitBtn = document.getElementById('submitTest');
+        if(submitBtn) submitBtn.addEventListener('click', handleSubmit);
+        
+        document.getElementById('questionsArea').classList.remove('visible');
+        document.getElementById('buttonContainer').classList.remove('visible');
+    }
+
+    init();
+</script>
+</body>
+</html>

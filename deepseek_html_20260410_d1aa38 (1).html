@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PSM-25 — Шкала психологического стресса | Современный стиль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e4e4f7;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            line-height: 1.5;
+            color: #2c2a4a;
+            padding: 2.5rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(92, 39, 131, 0.1);
+            overflow: hidden;
+        }
+
+        .test-header {
+            padding: 2.5rem 2.5rem 1.5rem 2.5rem;
+            background: rgba(255, 255, 255, 0.4);
+            border-bottom: 1px solid rgba(92, 39, 131, 0.15);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+            background: linear-gradient(135deg, #3c1b5c, #5c2783);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            margin-bottom: 0.25rem;
+        }
+
+        .badge-desc {
+            font-size: 0.85rem;
+            color: #4a3a6e;
+            font-weight: 500;
+            opacity: 0.85;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #3a2a5a;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            border-left: 3px solid #5c2783;
+            padding-left: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 0 16px 16px 0;
+            backdrop-filter: blur(4px);
+        }
+
+        .instruction {
+            font-weight: normal;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            margin: 1.8rem 2rem 1rem 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 32px;
+            font-size: 0.95rem;
+            color: #2c2a4a;
+            border: 1px solid rgba(92, 39, 131, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+        
+        .instruction strong {
+            font-weight: 700;
+            color: #5c2783;
+        }
+
+        .start-diagnostic-btn {
+            display: block;
+            width: calc(100% - 4rem);
+            margin: 1rem 2rem 1.5rem 2rem;
+            background: #5c2783;
+            backdrop-filter: blur(8px);
+            color: white;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 20px rgba(92, 39, 131, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .start-diagnostic-btn:hover {
+            background: #421c61;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(92, 39, 131, 0.35);
+        }
+
+        /* Область вопросов изначально скрыта */
+        .questions-area {
+            padding: 0.8rem 2rem 1.5rem 2rem;
+            scroll-margin-top: 20px;
+            display: none;
+        }
+
+        .questions-area.visible {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 1rem;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 1.2rem 1.6rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02), 0 0 0 1px rgba(92, 39, 131, 0.08);
+            transition: all 0.2s;
+        }
+
+        .question-card:hover {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: #2c2a4a;
+            line-height: 1.4;
+            padding-right: 0.5rem;
+        }
+
+        /* Круглые кнопки — как радиокнопки, стилизованы под круги */
+        .scale-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: flex-start;
+            margin-top: 0.5rem;
+        }
+        .scale-item {
+            text-align: center;
+        }
+        .scale-item input {
+            display: none;
+        }
+        .scale-item label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            color: #2c2a4a;
+            border: 1px solid rgba(92, 39, 131, 0.25);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .scale-item input:checked + label {
+            background: #5c2783;
+            color: white;
+            border-color: #5c2783;
+            box-shadow: 0 4px 12px rgba(92, 39, 131, 0.35);
+            transform: scale(0.98);
+        }
+        .scale-item label:hover {
+            background: rgba(92, 39, 131, 0.15);
+            transform: scale(1.02);
+        }
+        /* небольшая подсказка под кружками — текст баллов (никогда, часто и тд) */
+        .scale-label-text {
+            display: block;
+            font-size: 0.6rem;
+            margin-top: 0.25rem;
+            color: #5a4a7a;
+            font-weight: 400;
+            text-align: center;
+            width: 52px;
+        }
+
+        .submit-btn {
+            background: #5c2783;
+            color: white;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin: 0.5rem 0 0.8rem;
+            box-shadow: 0 8px 20px rgba(92, 39, 131, 0.25);
+            backdrop-filter: blur(4px);
+            letter-spacing: 0.3px;
+        }
+
+        .submit-btn:hover {
+            background: #421c61;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(92, 39, 131, 0.35);
+        }
+
+        .result-panel {
+            margin-top: 2rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            padding: 1.8rem;
+            border: 1px solid rgba(92, 39, 131, 0.2);
+        }
+
+        .result-header {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #5c2783;
+            margin-bottom: 1rem;
+        }
+
+        .score-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #5c2783;
+            line-height: 1;
+            margin: 0.5rem 0;
+        }
+
+        .interpret {
+            margin-top: 1rem;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+            border-radius: 28px;
+            border-left: 4px solid #5c2783;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(92, 39, 131, 0.12);
+            border-radius: 60px;
+            padding: 0.2rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #5c2783;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 1.8rem;
+            color: #4a3a6e;
+            border-top: 1px solid rgba(92, 39, 131, 0.15);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .error-msg {
+            color: #b6452c;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        @media (max-width: 720px) {
+            .questions-area {
+                padding: 0.5rem 1rem;
+            }
+            .scale-item label {
+                width: 44px;
+                height: 44px;
+                font-size: 0.9rem;
+            }
+            .scale-label-text {
+                width: 44px;
+                font-size: 0.55rem;
+            }
+            .test-header {
+                padding: 1.5rem;
+            }
+            .instruction, .start-diagnostic-btn {
+                margin-left: 1rem;
+                margin-right: 1rem;
+                width: calc(100% - 2rem);
+            }
+        }
+
+        .button-wrapper {
+            padding: 0 2rem 1rem 2rem;
+            display: none;
+        }
+        .button-wrapper.visible {
+            display: block;
+        }
+        .result-container {
+            padding: 0 2rem 2.2rem 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="test-header">
+        <h1>PSM-25</h1>
+        <div class="badge-desc">Psychological Stress Measure</div>
+        <div class="sub">Шкала психологического стресса PSM-25 (Лемур—Тесье—Филлион), адаптация Н. Е. Водопьяновой. Для диагностики и самодиагностики уровня стресса.</div>
+    </div>
+
+    <div class="instruction">
+        <strong>Инструкция:</strong><br>
+        Оцени, пожалуйста, своё состояние <strong>за последнюю неделю</strong> с помощью 8-балльной шкалы.<br>
+        Рядом с каждым утверждением выбери число от 1 до 8, которое наиболее точно определяет твои переживания.<br>
+        Здесь нет неправильных ответов. Отвечай как можно искреннее. Для выполнения теста потребуется примерно пять минут.<br>
+        <span style="font-size:0.85rem;">Баллы означают: 1 — никогда, 2 — крайне редко, 3 — очень редко, 4 — редко, 5 — иногда, 6 — часто, 7 — очень часто, 8 — постоянно.</span>
+    </div>
+
+    <!-- Кнопка начала диагностики -->
+    <button class="start-diagnostic-btn" id="startDiagnosticBtn">🚀 Начать самодиагностику</button>
+
+    <!-- Область вопросов (скрыта до старта) -->
+    <div class="questions-area" id="questionsArea">
+        <div style="text-align: center; padding: 2rem;">Загрузка теста...</div>
+    </div>
+
+    <div class="button-wrapper" id="buttonContainer">
+        <button class="submit-btn" id="submitTest">📊 Рассчитать уровень стресса</button>
+        <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+    <div class="result-container" id="resultContainer"></div>
+    <footer>
+        PSM-25 (Lemyre, Tessier, Fillion, 1990).
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ТОЧНЫЕ УТВЕРЖДЕНИЯ ПО ТЕКСТУ МЕТОДИКИ
+    // --------------------------------------------------------------
+    const questions = [
+        "Я напряжен и взволнован (взвинчен)",
+        "У меня ком в горле, и (или) я ощущаю сухость во рту",
+        "Я перегружен работой. Мне совсем не хватает времени",
+        "Я проглатываю пищу или забываю поесть",
+        "Я обдумываю свои идеи снова и снова; я меняю свои планы; мои мысли постоянно повторяются",
+        "Я чувствую себя одиноким, изолированным и непонятым",
+        "Я страдаю от физического недомогания; у меня болит голова, напряжены мышцы шеи, боли в спине, спазмы в желудке",
+        "Я поглощен мыслями, измучен или обеспокоен",
+        "Меня внезапно бросает то в жар, то в холод",
+        "Я забываю о встречах и делах, которые должен сделать или решить",
+        "Я легко могу заплакать",
+        "Я чувствую себя уставшим",
+        "Я крепко стискиваю зубы",
+        "Я не спокоен",
+        "Мне тяжело дышать, и (или) у меня внезапно перехватывает дыхание",
+        "Я имею проблемы с пищеварением и с кишечником (боли, колики, расстройства или запоры)",
+        "Я взволнован, обеспокоен или смущен",
+        "Я легко пугаюсь; шум или шорох заставляет меня вздрагивать",
+        "Мне необходимо более чем полчаса для того, чтобы уснуть",
+        "Я сбит с толку; мои мысли спутаны; мне не хватает сосредоточенности, и я не могу сконцентрировать внимание",
+        "У меня усталый вид; мешки или круги под глазами",
+        "Я чувствую тяжесть на своих плечах",
+        "Я встревожен. Мне необходимо постоянно двигаться; я не могу устоять на одном месте",
+        "Мне трудно контролировать свои поступки, эмоции, настроения или жесты",
+        "Я напряжен"
+    ];
+
+    // Описания для подписей под кружками (1-8)
+    const scaleLabels = [
+        "никогда",
+        "крайне редко",
+        "очень редко",
+        "редко",
+        "иногда",
+        "часто",
+        "очень часто",
+        "постоянно"
+    ];
+
+    let userAnswers = new Array(questions.length).fill(null);
+    let isTestStarted = false;
+
+    // Функция рендера вопросов с круглыми кнопками и текстовыми подписями под ними
+    function renderQuestions() {
+        const container = document.getElementById('questionsArea');
+        if (!container) return;
+
+        let html = `<div class="section">`;
+        questions.forEach((q, idx) => {
+            const selectedVal = userAnswers[idx];
+            let scaleHtml = `<div class="scale-options">`;
+            for (let i = 1; i <= 8; i++) {
+                const isChecked = (selectedVal === i);
+                const inputId = `q_${idx}_val_${i}`;
+                scaleHtml += `
+                    <div class="scale-item">
+                        <input type="radio" name="q_${idx}" id="${inputId}" value="${i}" ${isChecked ? 'checked' : ''}>
+                        <label for="${inputId}">${i}</label>
+                        <div class="scale-label-text">${scaleLabels[i-1]}</div>
+                    </div>
+                `;
+            }
+            scaleHtml += `</div>`;
+
+            const questionBlock = `
+                <div class="question-card" data-qidx="${idx}">
+                    <div class="question-text">${idx+1}. ${q}</div>
+                    ${scaleHtml}
+                </div>
+            `;
+            html += questionBlock;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+
+        // Обработчики для radio
+        for (let i = 0; i < questions.length; i++) {
+            const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!isNaN(val)) {
+                        userAnswers[i] = val;
+                        const errDiv = document.getElementById('errorMsg');
+                        if (errDiv) errDiv.innerText = '';
+                    }
+                });
+            });
+        }
+    }
+
+    // Подсчет суммы баллов (от 25 до 200)
+    function computeTotalScore() {
+        let sum = 0;
+        for (let i = 0; i < userAnswers.length; i++) {
+            if (userAnswers[i] === null || userAnswers[i] === undefined) return null;
+            sum += userAnswers[i];
+        }
+        return sum;
+    }
+
+    // Интерпретация
+    function getStressLevel(score) {
+        if (score < 100) return { level: "Низкий уровень стресса", description: "Ваше психологическое состояние в норме. Вы хорошо справляетесь с нагрузками.", badge: "низкий (<99)" };
+        if (score >= 100 && score <= 125) return { level: "Средний уровень стресса", description: "Умеренный уровень стресса. Рекомендуется обратить внимание на режим отдыха и способы релаксации.", badge: "средний (100–125)" };
+        return { level: "Высокий уровень стресса", description: "Выраженный психологический стресс. Желательна консультация специалиста и применение техник снижения стресса.", badge: "высокий (>125)" };
+    }
+
+    function displayResults() {
+        const resultDiv = document.getElementById('resultContainer');
+        const total = computeTotalScore();
+        if (total === null) {
+            resultDiv.innerHTML = `<div class="result-panel" style="background: rgba(255, 240, 230, 0.7);"><div class="result-header">⚠️ Не все вопросы отмечены</div><p>Пожалуйста, ответь на все 25 утверждений, чтобы получить результат.</p></div>`;
+            return;
+        }
+
+        const stressInfo = getStressLevel(total);
+        const resultHtml = `
+            <div class="result-panel">
+                <div class="result-header">📋 Твой результат PSM-25</div>
+                <div class="score-value">${total} баллов</div>
+                <div class="badge" style="margin-bottom: 1rem;">${stressInfo.badge}</div>
+                <div class="interpret">
+                    <span style="font-weight:600;">📌 ${stressInfo.level}</span><br>
+                    ${stressInfo.description}
+                    <div style="margin-top: 10px; font-size:0.85rem;">
+                        <span>🔹 Менее 99 баллов — низкий стресс</span><br>
+                        <span>🔹 100–125 баллов — средний стресс</span><br>
+                        <span>🔹 Более 125 баллов — высокий стресс</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        resultDiv.innerHTML = resultHtml;
+    }
+
+    function isAllAnswered() {
+        return userAnswers.every(v => v !== null);
+    }
+
+    function handleSubmit() {
+        if (!isTestStarted) return;
+        const errorDiv = document.getElementById('errorMsg');
+        if (!isAllAnswered()) {
+            errorDiv.innerText = '❌ Выбери вариант ответа для каждого из 25 утверждений.';
+            // Подсветка неотвеченных карточек
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === null) {
+                    const card = document.querySelector(`.question-card[data-qidx="${i}"]`);
+                    if (card) {
+                        card.style.transition = '0.2s';
+                        card.style.boxShadow = '0 0 0 2px #bc4e2c, 0 4px 12px rgba(0,0,0,0.05)';
+                        setTimeout(() => {
+                            if(card) card.style.boxShadow = '';
+                        }, 1500);
+                    }
+                }
+            }
+            return;
+        }
+        errorDiv.innerText = '';
+        displayResults();
+        const resultContainer = document.getElementById('resultContainer');
+        if(resultContainer) resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function startDiagnostic() {
+        if (isTestStarted) return;
+        isTestStarted = true;
+        
+        const questionsDiv = document.getElementById('questionsArea');
+        questionsDiv.classList.add('visible');
+        
+        const buttonWrapper = document.getElementById('buttonContainer');
+        buttonWrapper.classList.add('visible');
+        
+        renderQuestions();
+        
+        setTimeout(() => {
+            questionsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    function init() {
+        const startBtn = document.getElementById('startDiagnosticBtn');
+        if(startBtn) startBtn.addEventListener('click', startDiagnostic);
+        
+        const submitBtn = document.getElementById('submitTest');
+        if(submitBtn) submitBtn.addEventListener('click', handleSubmit);
+        
+        document.getElementById('questionsArea').classList.remove('visible');
+        document.getElementById('buttonContainer').classList.remove('visible');
+    }
+
+    init();
+</script>
+</body>
+</html>
